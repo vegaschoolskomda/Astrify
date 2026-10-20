@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, Star, Zap } from 'lucide-react'
+import { ArrowRight, Check, Globe, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react'
 
 const showcaseTabs = [
   {
@@ -145,19 +145,73 @@ export default function ShowcaseLayanan() {
             className="relative flex items-center justify-center lg:col-span-6"
           >
             {/* Visual Arch Frame berlatar solid #011ad9 */}
-            <div className="relative mx-auto flex h-[460px] w-[310px] sm:h-[500px] sm:w-[360px] items-end justify-center overflow-hidden rounded-t-[140px] md:rounded-t-[180px] bg-[#011ad9] shadow-[0_20px_45px_rgba(1,26,217,0.2)]">
-              {/* Soft interior glow */}
+            <div className="relative mx-auto flex h-[460px] w-[310px] sm:h-[500px] sm:w-[360px] flex-col items-center justify-between overflow-hidden rounded-t-[140px] md:rounded-t-[180px] bg-gradient-to-b from-[#011ad9] via-[#0115b0] to-[#000b5e] p-6 pt-12 shadow-[0_20px_45px_rgba(1,26,217,0.2)]">
+              {/* Soft interior decorative glow & grid */}
               <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000b5e]/40 via-transparent to-white/10"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:20px_20px]"
                 aria-hidden="true"
               />
 
-              {/* Foto profesional subjek membingkai kubah arch */}
-              <img
-                src="/img/admin/naufal.png"
-                alt="Pengembang Astrify"
-                className="relative z-10 h-[92%] w-auto max-w-none object-cover transition-transform duration-500 hover:scale-[1.02]"
-              />
+              {/* Top Pill: Brand & Security */}
+              <div className="relative z-10 flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+                  <ShieldCheck size={14} className="text-[#10b981]" />
+                  <span className="text-xs font-semibold text-white">Standar Enterprise</span>
+                </div>
+                <div className="mt-1 flex h-10 w-28 items-center justify-center rounded-xl bg-white/90 p-1.5 shadow-md">
+                  <img src="/img/logo/logo-main.webp" alt="Astrify Logo" className="h-6 w-auto object-contain" />
+                </div>
+              </div>
+
+              {/* Showcase Mockup Card */}
+              <div className="relative z-10 w-full rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-lg shadow-xl">
+                {/* Browser top-bar */}
+                <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]/80" />
+                  </div>
+                  <div className="flex items-center gap-1 rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] text-white/80">
+                    <Globe size={10} className="text-[#10b981]" />
+                    <span>astrify.id</span>
+                  </div>
+                </div>
+
+                {/* Metric items */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs text-white">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Sparkles size={13} className="text-[#fbbf24]" />
+                      Lighthouse Score
+                    </span>
+                    <span className="rounded-md bg-[#10b981] px-1.5 py-0.5 text-[11px] font-bold text-white">
+                      100 / 100
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs text-white">
+                    <span className="font-medium">SSL & Hosting</span>
+                    <span className="font-bold text-[#10b981]">Aktif 2 Tahun</span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs text-white">
+                    <span className="font-medium">Hak Cipta & Aset</span>
+                    <span className="font-bold text-white">100% Milik Anda</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom tag */}
+              <div className="relative z-10 pb-2 text-center">
+                <span className="text-[11px] font-medium text-white/70">
+                  Dikelola Transparan & Mandiri
+                </span>
+              </div>
             </div>
 
             {/* Floating Badge 1: Performa Kecepatan (Kiri Atas) */}

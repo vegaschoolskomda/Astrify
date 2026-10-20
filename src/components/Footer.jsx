@@ -11,9 +11,9 @@ export default function Footer() {
           <div className="md:col-span-5">
             <Link to="/" className="inline-block" aria-label="Astrify Beranda">
               <img
-                src="/img/logo/logo-lengkap.png"
+                src="/img/logo/logo-main.webp"
                 alt="Astrify"
-                className="h-7 w-auto object-contain"
+                className="h-8 w-auto object-contain"
               />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#4b5563]">
@@ -62,14 +62,6 @@ export default function Footer() {
                   className="text-[#4b5563] transition-colors hover:text-[#011ad9]"
                 >
                   Alur Proses Kerja
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#tim"
-                  className="text-[#4b5563] transition-colors hover:text-[#011ad9]"
-                >
-                  Profil Tim Kami
                 </a>
               </li>
               <li>

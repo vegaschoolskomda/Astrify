@@ -7,7 +7,6 @@ import ShowcaseLayanan from "../components/ShowcaseLayanan";
 import PilihanLayanan from "../components/PilihanLayanan";
 import Portofolio from "../components/Portofolio";
 import ProsesKerja from "../components/ProsesKerja";
-import TimKami from "../components/TimKami";
 
 export default function LandingPage() {
   return (
@@ -19,7 +18,6 @@ export default function LandingPage() {
       <KatalogTemplate />
       <Portofolio />
       <ProsesKerja />
-      <TimKami />
       <FAQ />
       <CTAPenutup />
     </>
