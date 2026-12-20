@@ -77,6 +77,10 @@ export interface AstrifyDataStore {
 
 const DATA_FILE = path.join(process.cwd(), ".astrify-data.json");
 
+const globalForStore = globalThis as typeof globalThis & {
+  __astrifyMemoryStore?: AstrifyDataStore;
+};
+
 function createInitialStore(): AstrifyDataStore {
   const users: StoredUserRecord[] = [];
   const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
@@ -119,50 +123,65 @@ function createInitialStore(): AstrifyDataStore {
 
 export function readStore(): AstrifyDataStore {
   try {
-    if (!fs.existsSync(DATA_FILE)) {
-      const fresh = createInitialStore();
-      writeStore(fresh);
-      return fresh;
+    if (typeof fs.existsSync === "function" && fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, "utf8");
+      const parsed = JSON.parse(raw) as Partial<AstrifyDataStore>;
+      const defaults = createInitialStore();
+      const hydrated: AstrifyDataStore = {
+        version: 1,
+        settings: { ...defaults.settings, ...(parsed.settings ?? {}) },
+        categories: Array.isArray(parsed.categories) && parsed.categories.length > 0
+          ? parsed.categories
+          : defaults.categories,
+        services: Array.isArray(parsed.services) && parsed.services.length > 0
+          ? parsed.services
+          : defaults.services,
+        faqs: Array.isArray(parsed.faqs) ? parsed.faqs : defaults.faqs,
+        otpOptions: Array.isArray(parsed.otpOptions)
+          ? parsed.otpOptions
+          : defaults.otpOptions,
+        users: Array.isArray(parsed.users) ? parsed.users : defaults.users,
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+        passwordResets: Array.isArray(parsed.passwordResets) ? parsed.passwordResets : [],
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        apiKeys: Array.isArray(parsed.apiKeys) ? parsed.apiKeys : [],
+        botInstances: Array.isArray(parsed.botInstances) ? parsed.botInstances : [],
+        paymentApplications: Array.isArray(parsed.paymentApplications)
+          ? parsed.paymentApplications
+          : [],
+        cloudInstances: Array.isArray(parsed.cloudInstances) ? parsed.cloudInstances : [],
+        otpOrders: Array.isArray(parsed.otpOrders) ? parsed.otpOrders : [],
+        auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+      };
+      globalForStore.__astrifyMemoryStore = hydrated;
+      return hydrated;
     }
-    const raw = fs.readFileSync(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw) as Partial<AstrifyDataStore>;
-    const defaults = createInitialStore();
-    return {
-      version: 1,
-      settings: { ...defaults.settings, ...(parsed.settings ?? {}) },
-      categories: Array.isArray(parsed.categories) && parsed.categories.length > 0
-        ? parsed.categories
-        : defaults.categories,
-      services: Array.isArray(parsed.services) && parsed.services.length > 0
-        ? parsed.services
-        : defaults.services,
-      faqs: Array.isArray(parsed.faqs) ? parsed.faqs : defaults.faqs,
-      otpOptions: Array.isArray(parsed.otpOptions)
-        ? parsed.otpOptions
-        : defaults.otpOptions,
-      users: Array.isArray(parsed.users) ? parsed.users : defaults.users,
-      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-      passwordResets: Array.isArray(parsed.passwordResets) ? parsed.passwordResets : [],
-      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      apiKeys: Array.isArray(parsed.apiKeys) ? parsed.apiKeys : [],
-      botInstances: Array.isArray(parsed.botInstances) ? parsed.botInstances : [],
-      paymentApplications: Array.isArray(parsed.paymentApplications)
-        ? parsed.paymentApplications
-        : [],
-      cloudInstances: Array.isArray(parsed.cloudInstances) ? parsed.cloudInstances : [],
-      otpOrders: Array.isArray(parsed.otpOrders) ? parsed.otpOrders : [],
-      auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
-    };
   } catch {
-    return createInitialStore();
+    // Fallback to in-memory store on read-only serverless runtimes (e.g. Cloudflare Workers)
   }
+
+  if (globalForStore.__astrifyMemoryStore) {
+    return globalForStore.__astrifyMemoryStore;
+  }
+
+  const fresh = createInitialStore();
+  globalForStore.__astrifyMemoryStore = fresh;
+  writeStore(fresh);
+  return fresh;
 }
 
 export function writeStore(store: AstrifyDataStore): void {
-  const tmpFile = `${DATA_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), "utf8");
-  fs.renameSync(tmpFile, DATA_FILE);
+  globalForStore.__astrifyMemoryStore = store;
+  try {
+    if (typeof fs.writeFileSync === "function" && typeof fs.renameSync === "function") {
+      const tmpFile = `${DATA_FILE}.tmp`;
+      fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), "utf8");
+      fs.renameSync(tmpFile, DATA_FILE);
+    }
+  } catch {
+    // Ignore filesystem write failures on read-only serverless runtimes (e.g. Cloudflare Workers)
+  }
 }
 
 export function appendAuditLog(

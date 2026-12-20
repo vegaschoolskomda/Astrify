@@ -21,8 +21,11 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# Deployment
+# Deployment / Cloudflare
 .vercel
+.open-next/
+.wrangler/
+.dev.vars
 
 # TypeScript
 *.tsbuildinfo

@@ -11,9 +11,13 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "cf-build": "prisma generate && opennextjs-cloudflare build",
+    "deploy": "npm run cf-build && opennextjs-cloudflare deploy",
+    "preview": "npm run cf-build && opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@prisma/client": "^6.19.0",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.545.0",
