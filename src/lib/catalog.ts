@@ -1,0 +1,1067 @@
+import type {
+  FaqDef,
+  OtpServiceOption,
+  PublicSiteSettings,
+  ServiceCategoryDef,
+  ServiceDef,
+  TeamMemberDef,
+} from "./types";
+
+export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
+  brandName: "Astrify",
+  slogan: "Everything Digital, One Place.",
+  brandStatement:
+    "Explore Without Login. Order Without Friction. Manage With One Account.",
+  whatsappNumber: "6283189121617",
+  contactEmail: "hello@astrify.id",
+  location: "Bandung, Indonesia",
+  heroTitle: "Ekosistem layanan digital dalam satu platform.",
+  heroSubtitle:
+    "Jelajahi seluruh layanan tanpa login, pesan jasa profesional langsung melalui formulir ke WhatsApp, dan kelola layanan berbasis akun dari satu dashboard Astrify.",
+  announcementBanner: "",
+  announcementEnabled: false,
+};
+
+export const SERVICE_CATEGORIES: ServiceCategoryDef[] = [
+  {
+    slug: "professional-services",
+    name: "Professional Services",
+    description:
+      "Jasa pengembangan digital yang dapat dikonsultasikan dan dipesan tanpa akun melalui formulir khusus ke WhatsApp.",
+    accessGroup: "PROFESSIONAL",
+  },
+  {
+    slug: "api-services",
+    name: "API Services",
+    description:
+      "Akses API AI dengan sistem harga Rupiah, manajemen API key, dan pemantauan pemakaian melalui akun Astrify.",
+    accessGroup: "ACCOUNT_BASED",
+  },
+  {
+    slug: "automation-services",
+    name: "Automation Services",
+    description:
+      "Layanan bot WhatsApp untuk kebutuhan personal, grup, dan toko yang dikelola dari dashboard pelanggan.",
+    accessGroup: "ACCOUNT_BASED",
+  },
+  {
+    slug: "payment-services",
+    name: "Payment Services",
+    description:
+      "Integrasi pembayaran digital berbasis provider resmi dengan proses pengajuan dan monitoring transaksi terpusat.",
+    accessGroup: "ACCOUNT_BASED",
+  },
+  {
+    slug: "cloud-infrastructure",
+    name: "Cloud Infrastructure",
+    description:
+      "Layanan web hosting, VPS, dan server aplikasi dengan informasi status dan penagihan dalam satu akun.",
+    accessGroup: "ACCOUNT_BASED",
+  },
+  {
+    slug: "virtual-number",
+    name: "Virtual Number",
+    description:
+      "Pembelian nomor virtual OTP tanpa registrasi akun menggunakan token pelacakan acak yang aman.",
+    accessGroup: "OTP_GUEST",
+  },
+];
+
+export const INITIAL_SERVICES: ServiceDef[] = [
+  // ===================== PROFESSIONAL SERVICES =====================
+  {
+    slug: "website-development",
+    name: "Website Development",
+    categorySlug: "professional-services",
+    categoryName: "Professional Services",
+    accessType: "PROFESSIONAL",
+    orderMethod: "WHATSAPP_FORM",
+    requiresAuth: false,
+    iconKey: "globe",
+    shortDesc:
+      "Pembuatan website untuk individu, UMKM, organisasi, dan perusahaan sesuai kebutuhan fungsional.",
+    description:
+      "Bangun landing page, company profile, portfolio, website sekolah, dashboard admin, atau sistem informasi berbasis web. Kamu tidak perlu membuat akun untuk memesan: isi formulir proyek, periksa pesan yang dihasilkan, lalu kirim langsung ke WhatsApp Astrify.",
+    ctaLabel: "Isi Formulir Pemesanan",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Landing page, company profile, dan portfolio personal",
+      "Website sekolah, organisasi, dan katalog bisnis",
+      "Dashboard admin dan sistem informasi berbasis web",
+      "Struktur responsif untuk desktop, tablet, dan ponsel",
+      "Serah terima kode sumber dan panduan pengelolaan",
+    ],
+    requirements: [
+      "Gambaran singkat tujuan website dan target pengguna",
+      "Daftar fitur utama yang dibutuhkan",
+      "Referensi tampilan jika sudah ada",
+      "Perkiraan anggaran dan target waktu selesai",
+    ],
+    howItWorks: [
+      "Pilih jenis website dan isi formulir pemesanan di halaman ini.",
+      "Sistem memvalidasi data dan menyusun pesan WhatsApp sesuai isian kamu.",
+      "Kamu diarahkan ke WhatsApp 083189121617 dengan pesan yang sudah terisi.",
+      "Pesanan baru mulai diproses setelah kamu menekan tombol Send dan tim Astrify mengonfirmasi.",
+    ],
+    packages: [
+      {
+        slug: "template-web",
+        name: "Jalur Template",
+        description:
+          "Cocok untuk kebutuhan cepat menggunakan struktur desain siap pakai yang disesuaikan dengan kontenmu.",
+        priceIdr: null,
+        priceLabel: "Menyesuaikan kebutuhan",
+        features: [
+          "Penyesuaian identitas merek dan konten",
+          "Tampilan responsif desktop dan ponsel",
+          "Form kontak atau tombol WhatsApp",
+        ],
+      },
+      {
+        slug: "custom-web",
+        name: "Jalur Custom",
+        description:
+          "Dibangun dari awal sesuai alur bisnis, integrasi, dan desain unik proyekmu.",
+        priceIdr: null,
+        priceLabel: "Penawaran via konsultasi",
+        features: [
+          "Arsitektur dan tampilan khusus",
+          "Dukungan database dan dashboard admin",
+          "Integrasi API atau layanan pihak ketiga",
+        ],
+        isHighlight: true,
+      },
+    ],
+    formTitle: "Formulir Pemesanan Website Development",
+    formDescription:
+      "Isi data proyek di bawah ini. Seluruh jawaban akan disusun menjadi pesan WhatsApp otomatis ke 083189121617.",
+    waTemplate:
+      "Halo Astrify, saya ingin berkonsultasi mengenai Website Development.\n\n{{fields}}\n\nMohon informasi estimasi pengerjaan dan penawaran lebih lanjut.",
+    formFields: [
+      {
+        name: "fullName",
+        label: "Nama lengkap",
+        type: "text",
+        placeholder: "Nama kamu",
+        required: true,
+      },
+      {
+        name: "whatsapp",
+        label: "Nomor WhatsApp",
+        type: "tel",
+        placeholder: "Contoh: 081234567890",
+        required: true,
+      },
+      {
+        name: "projectName",
+        label: "Nama project",
+        type: "text",
+        placeholder: "Contoh: Website Toko Kopi Lokal",
+        required: true,
+      },
+      {
+        name: "websiteType",
+        label: "Jenis website",
+        type: "select",
+        placeholder: "Pilih jenis website",
+        required: true,
+        options: [
+          "Landing Page",
+          "Company Profile",
+          "Personal Portfolio",
+          "Website Sekolah / Organisasi",
+          "Dashboard Admin",
+          "Sistem Informasi",
+          "Website Custom",
+        ],
+      },
+      {
+        name: "description",
+        label: "Deskripsi project",
+        type: "textarea",
+        placeholder: "Jelaskan tujuan website dan audiens yang dituju",
+        required: true,
+      },
+      {
+        name: "features",
+        label: "Fitur yang dibutuhkan",
+        type: "textarea",
+        placeholder: "Contoh: Katalog produk, formulir pemesanan, panel admin",
+        required: true,
+      },
+      {
+        name: "designReference",
+        label: "Referensi desain",
+        type: "text",
+        placeholder: "Tautan website referensi (opsional)",
+        required: false,
+      },
+      {
+        name: "budget",
+        label: "Budget",
+        type: "select",
+        placeholder: "Pilih perkiraan budget",
+        required: true,
+        options: [
+          "Di bawah Rp1.000.000",
+          "Rp1.000.000 - Rp3.000.000",
+          "Rp3.000.000 - Rp7.500.000",
+          "Rp7.500.000 - Rp15.000.000",
+          "Di atas Rp15.000.000",
+          "Belum ditentukan / perlu diskusi",
+        ],
+      },
+      {
+        name: "targetDate",
+        label: "Target penyelesaian",
+        type: "text",
+        placeholder: "Contoh: 3 minggu lagi atau tanggal spesifik",
+        required: true,
+      },
+    ],
+  },
+  {
+    slug: "ui-ux-design",
+    name: "UI/UX Design",
+    categorySlug: "professional-services",
+    categoryName: "Professional Services",
+    accessType: "PROFESSIONAL",
+    orderMethod: "WHATSAPP_FORM",
+    requiresAuth: false,
+    iconKey: "pen-tool",
+    shortDesc:
+      "Perancangan alur pengguna, wireframe, design system, dan antarmuka aplikasi web maupun mobile.",
+    description:
+      "Rancang pengalaman produk yang jelas sebelum masuk ke tahap pengembangan. Cocok untuk website baru, redesign produk yang sudah berjalan, maupun pembuatan prototipe aplikasi mobile dan dashboard.",
+    ctaLabel: "Konsultasi UI/UX",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Wireframe dan pemetaan alur pengguna (user flow)",
+      "Desain antarmuka responsif untuk web dan aplikasi mobile",
+      "Komponen dasar dan design system di Figma",
+      "Prototipe interaktif untuk kebutuhan review tim",
+      "Handoff spesifikasi siap dikerjakan developer",
+    ],
+    requirements: [
+      "Jenis platform yang didesain (web, mobile, atau dashboard)",
+      "Perkiraan jumlah halaman atau screen",
+      "Daftar alur utama yang ingin dirancang",
+    ],
+    howItWorks: [
+      "Lengkapi formulir khusus UI/UX Design tanpa perlu login.",
+      "Periksa pratinjau pesan WhatsApp yang tersusun dari jawabanmu.",
+      "Kirim pesan melalui WhatsApp untuk menyepakati ruang lingkup dan jadwal.",
+    ],
+    packages: [
+      {
+        slug: "ui-landing",
+        name: "Single Flow / Landing Page",
+        description: "Perancangan satu halaman utama atau satu alur fitur inti.",
+        priceIdr: null,
+        priceLabel: "Menyesuaikan jumlah section",
+        features: [
+          "Struktur informasi dan wireframe",
+          "Desain versi desktop dan mobile",
+          "File sumber Figma",
+        ],
+      },
+      {
+        slug: "ui-product",
+        name: "Aplikasi / Dashboard Multi-Screen",
+        description: "Perancangan antarmuka sistem lengkap beserta komponen yang konsisten.",
+        priceIdr: null,
+        priceLabel: "Penawaran via konsultasi",
+        features: [
+          "User flow lintas modul",
+          "Library komponen reusable",
+          "Prototipe klik dan dokumentasi handoff",
+        ],
+        isHighlight: true,
+      },
+    ],
+    formTitle: "Formulir Pemesanan UI/UX Design",
+    formDescription:
+      "Formulir ini disesuaikan khusus untuk kebutuhan desain produk digital. Jawaban langsung tersusun menjadi pesan WhatsApp.",
+    waTemplate:
+      "Halo Astrify, saya ingin memesan layanan UI/UX Design.\n\n{{fields}}\n\nMohon informasi ketersediaan jadwal dan estimasi biaya.",
+    formFields: [
+      {
+        name: "fullName",
+        label: "Nama lengkap",
+        type: "text",
+        placeholder: "Nama kamu",
+        required: true,
+      },
+      {
+        name: "whatsapp",
+        label: "Nomor WhatsApp",
+        type: "tel",
+        placeholder: "Contoh: 081234567890",
+        required: true,
+      },
+      {
+        name: "projectName",
+        label: "Nama proyek",
+        type: "text",
+        placeholder: "Contoh: Redesign Aplikasi Kasir",
+        required: true,
+      },
+      {
+        name: "designType",
+        label: "Jenis desain",
+        type: "select",
+        placeholder: "Pilih jenis desain",
+        required: true,
+        options: [
+          "Landing Page / Website",
+          "Dashboard / SaaS",
+          "Aplikasi Mobile",
+          "Redesign Produk Existing",
+          "Design System & Component Kit",
+        ],
+      },
+      {
+        name: "platform",
+        label: "Platform",
+        type: "select",
+        placeholder: "Pilih platform target",
+        required: true,
+        options: ["Web Desktop & Mobile", "iOS & Android", "Web App / Dashboard", "Multi-platform"],
+      },
+      {
+        name: "screenCount",
+        label: "Jumlah halaman atau screen",
+        type: "text",
+        placeholder: "Contoh: 5 sampai 8 halaman utama",
+        required: true,
+      },
+      {
+        name: "designReference",
+        label: "Referensi desain",
+        type: "text",
+        placeholder: "Tautan referensi visual (opsional)",
+        required: false,
+      },
+      {
+        name: "budget",
+        label: "Budget",
+        type: "select",
+        placeholder: "Pilih perkiraan budget",
+        required: true,
+        options: [
+          "Di bawah Rp1.000.000",
+          "Rp1.000.000 - Rp3.000.000",
+          "Rp3.000.000 - Rp7.500.000",
+          "Di atas Rp7.500.000",
+          "Belum ditentukan / perlu diskusi",
+        ],
+      },
+      {
+        name: "notes",
+        label: "Catatan",
+        type: "textarea",
+        placeholder: "Tuliskan konteks brand, masalah antarmuka, atau deadline khusus",
+        required: false,
+      },
+    ],
+  },
+  {
+    slug: "software-development",
+    name: "Software Development",
+    categorySlug: "professional-services",
+    categoryName: "Professional Services",
+    accessType: "PROFESSIONAL",
+    orderMethod: "WHATSAPP_FORM",
+    requiresAuth: false,
+    iconKey: "code",
+    shortDesc:
+      "Pengembangan aplikasi web internal, API backend, dan sistem perangkat lunak sesuai proses bisnis.",
+    description:
+      "Tim Astrify membangun aplikasi operasional seperti sistem manajemen, aplikasi booking, dashboard pelaporan, dan integrasi API antar layanan dengan dokumentasi teknis yang terstruktur.",
+    ctaLabel: "Ajukan Proyek Software",
+    isFeatured: false,
+    isActive: true,
+    features: [
+      "Analisis kebutuhan fungsional dan pemodelan database",
+      "Pengembangan backend, frontend, dan REST API",
+      "Autentikasi pengguna serta pembatasan hak akses berbasis role",
+      "Pengujian alur inti dan panduan deployment",
+    ],
+    requirements: [
+      "Masalah operasional yang ingin diselesaikan oleh software",
+      "Daftar modul atau fitur prioritas",
+      "Kebutuhan integrasi API eksternal bila ada",
+    ],
+    howItWorks: [
+      "Isi formulir kebutuhan teknis Software Development.",
+      "Pesan WhatsApp otomatis merangkum jenis software, teknologi pilihan, dan integrasi API.",
+      "Diskusi spesifikasi dan estimasi tahap pengerjaan dilakukan lewat WhatsApp.",
+    ],
+    packages: [
+      {
+        slug: "mvp-app",
+        name: "Aplikasi MVP",
+        description: "Versi awal fungsional untuk validasi proses bisnis atau produk baru.",
+        priceIdr: null,
+        priceLabel: "Berdasarkan ruang lingkup",
+        features: [
+          "Fitur inti sesuai prioritas",
+          "Autentikasi dan database relasional",
+          "Deployment awal",
+        ],
+      },
+      {
+        slug: "full-system",
+        name: "Sistem Operasional Lengkap",
+        description: "Pengembangan aplikasi multi-role dengan integrasi layanan eksternal.",
+        priceIdr: null,
+        priceLabel: "Penawaran via konsultasi",
+        features: [
+          "Manajemen role dan audit aktivitas",
+          "Integrasi API pihak ketiga",
+          "Dokumentasi teknis sistem",
+        ],
+        isHighlight: true,
+      },
+    ],
+    formTitle: "Formulir Pemesanan Software Development",
+    formDescription:
+      "Detail teknis ini membantu tim memahami arsitektur sistem yang kamu butuhkan sebelum sesi diskusi di WhatsApp.",
+    waTemplate:
+      "Halo Astrify, saya ingin berkonsultasi mengenai Software Development.\n\n{{fields}}\n\nMohon informasi estimasi waktu dan tahapan pengerjaan.",
+    formFields: [
+      {
+        name: "fullName",
+        label: "Nama lengkap",
+        type: "text",
+        placeholder: "Nama kamu",
+        required: true,
+      },
+      {
+        name: "whatsapp",
+        label: "Nomor WhatsApp",
+        type: "tel",
+        placeholder: "Contoh: 081234567890",
+        required: true,
+      },
+      {
+        name: "projectName",
+        label: "Nama proyek",
+        type: "text",
+        placeholder: "Contoh: Sistem Inventori Gudang",
+        required: true,
+      },
+      {
+        name: "softwareType",
+        label: "Jenis software",
+        type: "select",
+        placeholder: "Pilih jenis software",
+        required: true,
+        options: [
+          "Aplikasi Web / SaaS",
+          "Sistem Manajemen Internal",
+          "Backend API & Integrasi",
+          "Dashboard Data & Pelaporan",
+          "Aplikasi Booking / E-Commerce",
+          "Lainnya",
+        ],
+      },
+      {
+        name: "systemDescription",
+        label: "Deskripsi sistem",
+        type: "textarea",
+        placeholder: "Jelaskan alur kerja sistem dan siapa penggunanya",
+        required: true,
+      },
+      {
+        name: "coreFeatures",
+        label: "Fitur utama",
+        type: "textarea",
+        placeholder: "Sebutkan fitur wajib yang harus tersedia pada rilis pertama",
+        required: true,
+      },
+      {
+        name: "preferredStack",
+        label: "Teknologi pilihan",
+        type: "text",
+        placeholder: "Contoh: Next.js, PostgreSQL, atau bebas rekomendasi tim",
+        required: false,
+      },
+      {
+        name: "apiNeeds",
+        label: "Kebutuhan API",
+        type: "textarea",
+        placeholder: "Contoh: Payment gateway, WhatsApp API, ERP internal (opsional)",
+        required: false,
+      },
+      {
+        name: "budget",
+        label: "Budget",
+        type: "select",
+        placeholder: "Pilih perkiraan budget",
+        required: true,
+        options: [
+          "Rp3.000.000 - Rp7.500.000",
+          "Rp7.500.000 - Rp15.000.000",
+          "Rp15.000.000 - Rp30.000.000",
+          "Di atas Rp30.000.000",
+          "Belum ditentukan / perlu diskusi",
+        ],
+      },
+      {
+        name: "targetDate",
+        label: "Target penyelesaian",
+        type: "text",
+        placeholder: "Contoh: 6 minggu atau kuartal depan",
+        required: true,
+      },
+    ],
+  },
+  {
+    slug: "custom-solutions",
+    name: "Custom Technology Solutions",
+    categorySlug: "professional-services",
+    categoryName: "Professional Services",
+    accessType: "PROFESSIONAL",
+    orderMethod: "WHATSAPP_FORM",
+    requiresAuth: false,
+    iconKey: "wrench",
+    shortDesc:
+      "Konsultasi dan pembangunan solusi teknis khusus untuk integrasi, otomatisasi alur kerja, atau migrasi sistem.",
+    description:
+      "Tidak semua kebutuhan cocok dengan paket baku. Gunakan layanan Custom Technology Solutions untuk mendiskusikan integrasi lintas platform, audit teknis, otomatisasi laporan, atau migrasi arsitektur yang sudah ada.",
+    ctaLabel: "Consult Now",
+    isFeatured: false,
+    isActive: true,
+    features: [
+      "Audit arsitektur dan pemetaan hambatan teknis",
+      "Integrasi webhook dan API antar platform internal maupun pihak ketiga",
+      "Otomatisasi alur kerja operasional",
+      "Pendampingan migrasi framework atau database",
+    ],
+    requirements: [
+      "Deskripsi masalah atau proses yang ingin diperbaiki",
+      "Gambaran solusi yang diharapkan",
+      "Konteks sistem yang saat ini digunakan jika ada",
+    ],
+    howItWorks: [
+      "Ceritakan kendala dan solusi yang kamu harapkan melalui formulir.",
+      "Sistem membuat draf pesan WhatsApp terstruktur agar kamu tidak perlu menulis ulang.",
+      "Lanjutkan diskusi teknis bersama tim Astrify di WhatsApp.",
+    ],
+    packages: [
+      {
+        slug: "tech-consult",
+        name: "Sesi Konsultasi & Rekomendasi",
+        description: "Pemetaan masalah dan penyusunan opsi solusi teknis beserta prioritasnya.",
+        priceIdr: null,
+        priceLabel: "Menyesuaikan kebutuhan",
+        features: [
+          "Evaluasi alur dan kendala saat ini",
+          "Rekomendasi arsitektur dan tahapan kerja",
+          "Estimasi biaya implementasi",
+        ],
+        isHighlight: true,
+      },
+    ],
+    formTitle: "Formulir Custom Technology Solutions",
+    formDescription:
+      "Sampaikan kendala teknis atau kebutuhan khusus bisnismu. Pesan akan otomatis disiapkan untuk WhatsApp Astrify.",
+    waTemplate:
+      "Halo Astrify, saya ingin berkonsultasi mengenai Custom Technology Solutions.\n\n{{fields}}\n\nMohon arahan dan jadwal diskusi lebih lanjut.",
+    formFields: [
+      {
+        name: "fullName",
+        label: "Nama lengkap",
+        type: "text",
+        placeholder: "Nama kamu",
+        required: true,
+      },
+      {
+        name: "whatsapp",
+        label: "Nomor WhatsApp",
+        type: "tel",
+        placeholder: "Contoh: 081234567890",
+        required: true,
+      },
+      {
+        name: "businessName",
+        label: "Nama bisnis atau proyek",
+        type: "text",
+        placeholder: "Nama perusahaan, UMKM, atau proyek",
+        required: true,
+      },
+      {
+        name: "needCategory",
+        label: "Kategori kebutuhan",
+        type: "select",
+        placeholder: "Pilih kategori kebutuhan",
+        required: true,
+        options: [
+          "Integrasi Sistem / Webhook",
+          "Otomatisasi Alur Kerja",
+          "Migrasi Website / Database",
+          "Audit Performa & Keamanan",
+          "Konsultasi Teknologi Lainnya",
+        ],
+      },
+      {
+        name: "problemDescription",
+        label: "Deskripsi permasalahan",
+        type: "textarea",
+        placeholder: "Jelaskan kendala teknis yang sedang dihadapi",
+        required: true,
+      },
+      {
+        name: "expectedSolution",
+        label: "Solusi yang diharapkan",
+        type: "textarea",
+        placeholder: "Seperti apa hasil akhir yang kamu inginkan?",
+        required: true,
+      },
+      {
+        name: "budget",
+        label: "Budget",
+        type: "select",
+        placeholder: "Pilih perkiraan budget",
+        required: true,
+        options: [
+          "Di bawah Rp1.000.000",
+          "Rp1.000.000 - Rp5.000.000",
+          "Rp5.000.000 - Rp15.000.000",
+          "Di atas Rp15.000.000",
+          "Belum ditentukan / perlu diskusi",
+        ],
+      },
+      {
+        name: "notes",
+        label: "Catatan tambahan",
+        type: "textarea",
+        placeholder: "Tautan dokumentasi, jadwal diskusi, atau konteks lain (opsional)",
+        required: false,
+      },
+    ],
+  },
+
+  // ===================== ACCOUNT-BASED SERVICES =====================
+  {
+    slug: "astrify-router",
+    name: "Astrify Router",
+    categorySlug: "api-services",
+    categoryName: "API Services",
+    accessType: "ACCOUNT_BASED",
+    orderMethod: "DASHBOARD_CHECKOUT",
+    requiresAuth: true,
+    iconKey: "key-round",
+    shortDesc:
+      "Layanan API AI dengan harga Rupiah, top up saldo mulai Rp1.000, manajemen API key, dan log pemakaian.",
+    description:
+      "Akses berbagai model AI melalui satu akun Astrify Router. Seluruh pengelolaan API key, saldo Rupiah, top up mulai Rp1.000, riwayat permintaan, dan pemantauan penggunaan dilakukan di dashboard pelanggan.",
+    ctaLabel: "Buka Dashboard Router",
+    ctaHref: "/dashboard/router",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Manajemen API key (buat, salin sekali saat terbit, dan cabut akses)",
+      "Penyimpanan hash kunci di server tanpa menyimpan plaintext",
+      "Saldo dan struktur harga berbasis Rupiah",
+      "Rencana top up mulai dari Rp1.000 setelah provider pembayaran aktif",
+      "Monitoring penggunaan dan riwayat transaksi di satu layar",
+    ],
+    requirements: [
+      "Akun Astrify aktif untuk membuat API key dan memantau saldo",
+      "Koneksi provider AI dan payment gateway server-side untuk pemakaian produksi",
+    ],
+    howItWorks: [
+      "Jelajahi detail layanan dan ketentuan harga di halaman ini.",
+      "Masuk atau daftar satu akun Astrify.",
+      "Buka /dashboard/router untuk mengelola API key, saldo, dan log pemakaian.",
+    ],
+    packages: [
+      {
+        slug: "pay-as-you-go",
+        name: "Top Up Saldo Fleksibel",
+        description:
+          "Bayar sesuai penggunaan melalui saldo Rupiah tanpa kewajiban langganan bulanan tetap.",
+        priceIdr: 1000,
+        priceLabel: "Top up mulai Rp1.000",
+        billingCycle: "Saldo prabayar",
+        features: [
+          "Pembuatan API key terpisah per aplikasi",
+          "Riwayat permintaan dan pemakaian token",
+          "Catatan transaksi terverifikasi server",
+        ],
+        isHighlight: true,
+      },
+    ],
+  },
+  {
+    slug: "astrify-bot",
+    name: "Astrify Bot",
+    categorySlug: "automation-services",
+    categoryName: "Automation Services",
+    accessType: "ACCOUNT_BASED",
+    orderMethod: "DASHBOARD_CHECKOUT",
+    requiresAuth: true,
+    iconKey: "message-square",
+    shortDesc:
+      "Pengelolaan layanan bot WhatsApp untuk kebutuhan Personal, Group, dan Store dalam satu dashboard.",
+    description:
+      "Kelola instance bot WhatsApp, status koneksi, masa aktif langganan, serta konfigurasi webhook dari satu tempat. Seluruh koneksi ke nomor WhatsApp diproses melalui provider resmi yang dikonfigurasi di server.",
+    ctaLabel: "Buka Dashboard Bot",
+    ctaHref: "/dashboard/bot",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Pilihan tipe bot: Personal Bot, Group Bot, dan Store Bot",
+      "Manajemen instance dan status koneksi yang jelas",
+      "Status langganan, masa aktif, dan riwayat pembayaran",
+      "Konfigurasi webhook dan catatan operasional per instance",
+    ],
+    requirements: [
+      "Akun Astrify aktif",
+      "Provider WhatsApp Bot terkonfigurasi di server untuk aktivasi koneksi live",
+    ],
+    howItWorks: [
+      "Pilih jenis bot sesuai kebutuhan (Personal, Group, atau Store).",
+      "Login ke akun Astrify dan buka /dashboard/bot.",
+      "Buat permintaan instance bot beserta konfigurasi dasar.",
+      "Status berubah mengikuti konfirmasi pembayaran dan provisioning provider.",
+    ],
+    packages: [
+      {
+        slug: "personal-bot",
+        name: "Personal Bot",
+        description: "Untuk otomatisasi balasan dan utilitas penggunaan pribadi.",
+        priceIdr: null,
+        priceLabel: "Menunggu aktivasi provider",
+        billingCycle: "Berlangganan",
+        features: [
+          "1 instance bot personal",
+          "Pemantauan status koneksi",
+          "Pengaturan dasar melalui dashboard",
+        ],
+      },
+      {
+        slug: "group-bot",
+        name: "Group Bot",
+        description: "Untuk moderasi, pengumuman, dan pengelolaan komunitas di grup.",
+        priceIdr: null,
+        priceLabel: "Menunggu aktivasi provider",
+        billingCycle: "Berlangganan",
+        features: [
+          "1 instance bot grup",
+          "Konfigurasi pesan otomatis grup",
+          "Riwayat masa aktif di dashboard",
+        ],
+        isHighlight: true,
+      },
+      {
+        slug: "store-bot",
+        name: "Store Bot",
+        description: "Untuk respons katalog, informasi pesanan, dan alur toko di WhatsApp.",
+        priceIdr: null,
+        priceLabel: "Menunggu aktivasi provider",
+        billingCycle: "Berlangganan",
+        features: [
+          "1 instance bot toko",
+          "Dukungan webhook integrasi",
+          "Monitoring koneksi dan perpanjangan",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "astrify-payment",
+    name: "Astrify Payment",
+    categorySlug: "payment-services",
+    categoryName: "Payment Services",
+    accessType: "ACCOUNT_BASED",
+    orderMethod: "DASHBOARD_CHECKOUT",
+    requiresAuth: true,
+    iconKey: "qr-code",
+    shortDesc:
+      "Pengajuan dan monitoring integrasi pembayaran digital menggunakan provider resmi dan verifikasi merchant.",
+    description:
+      "Ajukan integrasi pembayaran digital seperti QRIS untuk bisnis atau aplikasimu. Astrify hanya menggunakan provider pembayaran resmi dan tidak menyediakan penyewaan identitas merchant maupun jalur untuk melewati verifikasi provider.",
+    ctaLabel: "Ajukan Integrasi Payment",
+    ctaHref: "/dashboard/payment",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Pengajuan layanan integrasi merchant resmi melalui dashboard",
+      "Pelacakan status review (Pending, Under Review, Approved, Active)",
+      "Pemantauan status pembayaran dan riwayat transaksi terverifikasi server",
+      "Verifikasi webhook bertanda tangan dan pencegahan transaksi ganda",
+    ],
+    requirements: [
+      "Akun Astrify aktif",
+      "Data bisnis/aplikasi valid untuk proses verifikasi merchant resmi",
+      "Kredensial provider pembayaran resmi di environment server",
+    ],
+    howItWorks: [
+      "Masuk ke akun Astrify dan buka /dashboard/payment/applications.",
+      "Isi detail bisnis dan kebutuhan integrasi pembayaran.",
+      "Tim memeriksa kelengkapan pengajuan sebelum aktivasi integrasi resmi.",
+      "Transaksi yang diverifikasi webhook server tampil pada menu transaksi.",
+    ],
+    packages: [
+      {
+        slug: "merchant-integration",
+        name: "Integrasi Pembayaran Resmi",
+        description:
+          "Pengajuan koneksi aplikasi ke provider pembayaran resmi sesuai ketentuan merchant yang berlaku.",
+        priceIdr: null,
+        priceLabel: "Sesuai ketentuan provider",
+        features: [
+          "Pengajuan merchant dan tracking status",
+          "Monitoring transaksi terverifikasi",
+          "Proteksi idempotency pada webhook",
+        ],
+        isHighlight: true,
+      },
+    ],
+  },
+  {
+    slug: "astrify-cloud",
+    name: "Astrify Cloud",
+    categorySlug: "cloud-infrastructure",
+    categoryName: "Cloud Infrastructure",
+    accessType: "ACCOUNT_BASED",
+    orderMethod: "DASHBOARD_CHECKOUT",
+    requiresAuth: true,
+    iconKey: "server",
+    shortDesc:
+      "Layanan web hosting, VPS, dan server aplikasi dengan manajemen instance serta billing terpusat.",
+    description:
+      "Ajukan dan pantau kebutuhan hosting maupun server dari satu akun Astrify. Informasi spesifikasi, status provisioning, dan riwayat billing ditampilkan pada dashboard pelanggan secara transparan.",
+    ctaLabel: "Kelola Cloud Instance",
+    ctaHref: "/dashboard/cloud",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Dukungan kategori Web Hosting, VPS, Application Hosting, dan Database Hosting",
+      "Daftar instance dengan status siklus hidup yang jelas",
+      "Riwayat tagihan dan pemantauan masa aktif layanan",
+      "Antarmuka adapter siap terhubung ke cloud provider resmi",
+    ],
+    requirements: [
+      "Akun Astrify aktif",
+      "Provider cloud terkonfigurasi di server untuk provisioning otomatis",
+    ],
+    howItWorks: [
+      "Masuk ke akun Astrify dan buka /dashboard/cloud.",
+      "Pilih jenis layanan (Hosting atau VPS) dan kirim permintaan instance.",
+      "Status provisioning dan penagihan diperbarui setelah integrasi provider aktif.",
+    ],
+    packages: [
+      {
+        slug: "web-hosting",
+        name: "Web Hosting",
+        description: "Penempatan website profil, landing page, atau aplikasi skala kecil.",
+        priceIdr: null,
+        priceLabel: "Menunggu tarif provider",
+        billingCycle: "Bulanan",
+        features: [
+          "Manajemen instance melalui dashboard",
+          "Informasi masa aktif dan status layanan",
+          "Catatan tagihan terpusat",
+        ],
+      },
+      {
+        slug: "vps-server",
+        name: "VPS / Cloud Server",
+        description: "Resource server khusus untuk aplikasi produksi dan beban kerja custom.",
+        priceIdr: null,
+        priceLabel: "Menunggu tarif provider",
+        billingCycle: "Bulanan",
+        features: [
+          "Konfigurasi region dan jenis server",
+          "Pelacakan status provisioning",
+          "Riwayat billing dan perpanjangan",
+        ],
+        isHighlight: true,
+      },
+    ],
+  },
+
+  // ===================== GUEST OTP =====================
+  {
+    slug: "astrify-otp",
+    name: "Astrify OTP",
+    categorySlug: "virtual-number",
+    categoryName: "Virtual Number",
+    accessType: "OTP_GUEST",
+    orderMethod: "OTP_GUEST_CHECKOUT",
+    requiresAuth: false,
+    iconKey: "smartphone",
+    shortDesc:
+      "Pembelian nomor virtual OTP tanpa registrasi akun dengan pelacakan status berbasis token acak yang aman.",
+    description:
+      "Layanan khusus yang memungkinkan pemesanan tanpa login. Cukup masukkan nama pemesan dan pilih opsi layanan yang didukung provider resmi. Setelah pembayaran terverifikasi, kamu memperoleh halaman tracking bertoken aman untuk memantau alokasi nomor dan kode OTP sesuai kebijakan refund dan batas waktu.",
+    ctaLabel: "Buka Halaman OTP",
+    ctaHref: "/otp",
+    isFeatured: true,
+    isActive: true,
+    features: [
+      "Pembelian guest checkout tanpa wajib membuat akun",
+      "Formulir ringkas: hanya nama pemesan dan opsi layanan yang tersedia",
+      "Pelacakan pesanan memakai token rahasia acak, bukan nomor order saja",
+      "Status lengkap dari Pending Payment hingga Completed, Expired, Failed, atau Refunded",
+      "Hanya terhubung ke provider sah untuk penggunaan yang diizinkan",
+    ],
+    requirements: [
+      "Provider OTP resmi dikonfigurasi melalui environment variable server",
+      "Payment gateway terverifikasi untuk proses pembayaran otomatis",
+      "Penggunaan sesuai ketentuan platform tujuan",
+    ],
+    howItWorks: [
+      "Buka /otp dan pilih layanan serta negara yang tersedia dari provider.",
+      "Masukkan nama pemesan lalu buat pesanan.",
+      "Simpan tautan tracking bertoken aman yang diberikan sistem.",
+      "Setelah pembayaran terverifikasi server, nomor dialokasikan dan status OTP diperbarui.",
+    ],
+    packages: [
+      {
+        slug: "guest-otp",
+        name: "Nomor Virtual OTP (Guest)",
+        description:
+          "Harga aktual dan ketersediaan stok diambil langsung dari provider OTP resmi yang dikonfigurasi.",
+        priceIdr: null,
+        priceLabel: "Mengikuti harga provider",
+        features: [
+          "Tanpa registrasi akun",
+          "Tautan pelacakan dengan token aman",
+          "Batas waktu jelas dan kebijakan refund bila gagal alokasi",
+        ],
+        isHighlight: true,
+      },
+    ],
+  },
+];
+
+export const INITIAL_FAQS: FaqDef[] = [
+  {
+    id: "faq-1",
+    category: "Akses Platform",
+    question: "Apakah saya harus membuat akun untuk melihat layanan Astrify?",
+    answer:
+      "Tidak. Sesuai prinsip Explore Without Login, seluruh katalog layanan, detail paket, informasi harga, serta informasi platform dapat dibuka oleh siapa saja tanpa login.",
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: "faq-2",
+    category: "Professional Services",
+    question: "Apakah pesanan langsung terkirim saat saya diarahkan ke WhatsApp?",
+    answer:
+      "Belum. Setelah formulir divalidasi, sistem menyusun pesan otomatis berdasarkan jawaban kamu dan membuka WhatsApp Click-to-Chat ke 083189121617. Pesan baru terkirim dan pesanan baru diproses setelah kamu menekan tombol Send dan tim Astrify mengonfirmasi.",
+    sortOrder: 2,
+    isActive: true,
+  },
+  {
+    id: "faq-3",
+    category: "Astrify Router",
+    question: "Bagaimana sistem saldo dan API key pada Astrify Router?",
+    answer:
+      "Astrify Router menggunakan akun pelanggan Astrify dengan rencana harga dalam Rupiah dan top up mulai Rp1.000. API key hanya ditampilkan penuh satu kali saat dibuat dan di server hanya disimpan dalam bentuk hash.",
+    sortOrder: 3,
+    isActive: true,
+  },
+  {
+    id: "faq-4",
+    category: "Astrify Payment",
+    question: "Apakah Astrify Payment menggunakan provider resmi?",
+    answer:
+      "Ya. Integrasi pembayaran digital wajib menggunakan provider resmi dan mengikuti proses verifikasi merchant yang berlaku. Astrify tidak menyediakan penyewaan identitas merchant atau jalur untuk melewati verifikasi penyedia pembayaran.",
+    sortOrder: 4,
+    isActive: true,
+  },
+  {
+    id: "faq-5",
+    category: "Astrify OTP",
+    question: "Bagaimana cara melacak pesanan Astrify OTP tanpa login?",
+    answer:
+      "Setiap pesanan OTP dibuatkan kode pesanan sekaligus token pelacakan acak yang disimpan dalam bentuk hash di server. Halaman tracking tidak dapat dibuka hanya dengan menebak kode pesanan, melainkan harus menyertakan tautan bertoken yang sah.",
+    sortOrder: 5,
+    isActive: true,
+  },
+  {
+    id: "faq-6",
+    category: "Astrify OTP",
+    question: "Bagaimana kebijakan batas waktu dan refund untuk Astrify OTP?",
+    answer:
+      "Pesanan memiliki batas waktu penerimaan OTP mengikuti provider. Jika pembayaran terverifikasi tetapi nomor gagal dialokasikan atau OTP tidak diterima sampai batas waktu berakhir, status pesanan berubah ke Failed atau Expired dan mengikuti prosedur pengembalian dana yang berlaku.",
+    sortOrder: 6,
+    isActive: true,
+  },
+];
+
+export const OTP_OPTIONS_CATALOG: OtpServiceOption[] = [
+  {
+    id: "otp-wa-id",
+    platform: "WhatsApp",
+    countryCode: "ID",
+    countryName: "Indonesia",
+    priceIdr: null,
+    priceLabel: "Menunggu harga provider",
+    available: false,
+    providerConfigured: false,
+    note: "Stok dan harga real-time akan aktif setelah OTP_PROVIDER_API_KEY dikonfigurasi di server.",
+  },
+  {
+    id: "otp-tg-id",
+    platform: "Telegram",
+    countryCode: "ID",
+    countryName: "Indonesia",
+    priceIdr: null,
+    priceLabel: "Menunggu harga provider",
+    available: false,
+    providerConfigured: false,
+    note: "Hanya tersedia untuk kebutuhan verifikasi yang sah melalui provider resmi.",
+  },
+  {
+    id: "otp-google-id",
+    platform: "Google / Gmail",
+    countryCode: "ID",
+    countryName: "Indonesia",
+    priceIdr: null,
+    priceLabel: "Menunggu harga provider",
+    available: false,
+    providerConfigured: false,
+    note: "Stok dinamis ditarik langsung dari API provider saat integrasi aktif.",
+  },
+];
+
+export const TEAM_MEMBERS: TeamMemberDef[] = [
+  {
+    name: "Naufal",
+    slug: "naufal",
+    role: "DevOps & Backend Developer",
+    image: "/img/admin/naufal.png",
+    focus: "Arsitektur server, database, dan integrasi API.",
+  },
+  {
+    name: "Vega",
+    slug: "vega",
+    role: "FullStack Developer",
+    image: "/img/admin/vega.png",
+    focus: "Pengembangan aplikasi web end-to-end dengan Next.js.",
+  },
+  {
+    name: "Kevin",
+    slug: "kevin",
+    role: "UI/UX Designer",
+    image: "/img/admin/kevin.png",
+    focus: "Riset antarmuka, user flow, dan sistem desain produk.",
+  },
+  {
+    name: "Atha",
+    slug: "atha",
+    role: "Data Analyst & Frontend Developer",
+    image: "/img/admin/atha.png",
+    focus: "Implementasi frontend responsif dan analisis data produk.",
+  },
+];

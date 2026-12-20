@@ -1,0 +1,587 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum ServiceAccessType {
+  PROFESSIONAL
+  ACCOUNT_BASED
+  OTP_GUEST
+}
+
+enum OrderMethod {
+  WHATSAPP_FORM
+  DASHBOARD_CHECKOUT
+  OTP_GUEST_CHECKOUT
+}
+
+enum FormFieldType {
+  TEXT
+  TEXTAREA
+  TEL
+  EMAIL
+  SELECT
+  MULTISELECT
+  URL
+  DATE
+  NUMBER
+}
+
+enum OrderStatus {
+  CONSULTATION_DRAFT
+  PENDING_PAYMENT
+  PAID
+  IN_PROGRESS
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum TransactionType {
+  ROUTER_TOPUP
+  BOT_SUBSCRIPTION
+  PAYMENT_ACTIVATION
+  CLOUD_BILLING
+  OTP_PURCHASE
+  SERVICE_ORDER
+}
+
+enum BotType {
+  PERSONAL
+  GROUP
+  STORE
+}
+
+enum BotStatus {
+  PENDING
+  PROCESSING
+  CONNECTED
+  DISCONNECTED
+  EXPIRED
+  SUSPENDED
+}
+
+enum PaymentAppStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PROCESSING
+  ACTIVE
+}
+
+enum CloudStatus {
+  PENDING
+  PROVISIONING
+  RUNNING
+  STOPPED
+  SUSPENDED
+  EXPIRED
+}
+
+enum OtpOrderStatus {
+  PENDING_PAYMENT
+  PAID
+  NUMBER_ALLOCATED
+  WAITING_OTP
+  OTP_RECEIVED
+  COMPLETED
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id                String   @id @default(cuid())
+  name              String
+  email             String   @unique
+  whatsapp          String?
+  passwordHash      String
+  role              UserRole @default(CUSTOMER)
+  isActive          Boolean  @default(true)
+  routerBalanceIdr  Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  accounts            Account[]
+  sessions            Session[]
+  orders              Order[]
+  transactions        Transaction[]
+  subscriptions       Subscription[]
+  apiKeys             ApiKey[]
+  apiUsageLogs        ApiUsageLog[]
+  botInstances        BotInstance[]
+  paymentApplications PaymentApplication[]
+  cloudInstances      CloudInstance[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]           @relation("AuditActor")
+  resetTokens         PasswordResetToken[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refreshToken      String?
+  accessToken       String?
+  expiresAt         Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model ServiceCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  services Service[]
+
+  @@map("service_categories")
+}
+
+model Service {
+  id          String            @id @default(cuid())
+  categoryId  String
+  slug        String            @unique
+  name        String
+  shortDesc   String
+  description String
+  accessType  ServiceAccessType
+  orderMethod OrderMethod
+  requiresAuth Boolean          @default(false)
+  iconKey     String            @default("globe")
+  features    Json              @default("[]")
+  requirements Json             @default("[]")
+  howItWorks  Json              @default("[]")
+  waTemplate  String?
+  isFeatured  Boolean           @default(false)
+  isActive    Boolean           @default(true)
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  category      ServiceCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  packages      ServicePackage[]
+  forms         ServiceForm[]
+  orders        Order[]
+  subscriptions Subscription[]
+
+  @@index([categoryId])
+  @@map("services")
+}
+
+model ServicePackage {
+  id           String   @id @default(cuid())
+  serviceId    String
+  slug         String
+  name         String
+  description  String
+  priceIdr     Int?
+  priceLabel   String
+  billingCycle String?
+  features     Json     @default("[]")
+  metadata     Json     @default("{}")
+  isHighlight  Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  service       Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  orders        Order[]
+  subscriptions Subscription[]
+
+  @@unique([serviceId, slug])
+  @@map("service_packages")
+}
+
+model ServiceForm {
+  id          String   @id @default(cuid())
+  serviceId   String
+  title       String
+  description String?
+  submitLabel String   @default("Lanjut ke WhatsApp")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  service Service            @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  fields  ServiceFormField[]
+
+  @@index([serviceId])
+  @@map("service_forms")
+}
+
+model ServiceFormField {
+  id          String        @id @default(cuid())
+  formId      String
+  name        String
+  label       String
+  fieldType   FormFieldType
+  placeholder String?
+  helperText  String?
+  required    Boolean       @default(true)
+  options     Json          @default("[]")
+  sortOrder   Int           @default(0)
+
+  form ServiceForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, name])
+  @@map("service_form_fields")
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderCode      String      @unique
+  userId         String?
+  serviceId      String
+  packageId      String?
+  customerName   String
+  customerPhone  String?
+  amountIdr      Int         @default(0)
+  status         OrderStatus @default(CONSULTATION_DRAFT)
+  notes          String?
+  whatsappUrl    String?
+  waMessage      String?
+  confirmedByAdmin Boolean   @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  service       Service             @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  package       ServicePackage?     @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  formResponses OrderFormResponse[]
+  transactions  Transaction[]
+
+  @@index([userId])
+  @@index([serviceId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderFormResponse {
+  id         String   @id @default(cuid())
+  orderId    String
+  fieldName  String
+  fieldLabel String
+  value      String
+  createdAt  DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_form_responses")
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  referenceCode  String            @unique
+  idempotencyKey String            @unique
+  providerRef    String?           @unique
+  userId         String?
+  orderId        String?
+  otpOrderId     String?
+  type           TransactionType
+  amountIdr      Int
+  method         String?
+  status         TransactionStatus @default(PENDING)
+  rawPayload     Json?
+  verifiedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  order    Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  otpOrder OtpOrder? @relation(fields: [otpOrderId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@map("transactions")
+}
+
+model Subscription {
+  id         String    @id @default(cuid())
+  userId     String
+  serviceId  String
+  packageId  String
+  status     String    @default("PENDING")
+  startedAt  DateTime?
+  expiresAt  DateTime?
+  autoRenew  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service Service        @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  package ServicePackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  keyPrefix  String
+  keyHash    String    @unique
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usageLogs ApiUsageLog[]
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+model ApiUsageLog {
+  id           String   @id @default(cuid())
+  userId       String
+  apiKeyId     String
+  model        String
+  promptTokens Int      @default(0)
+  outputTokens Int      @default(0)
+  costIdr      Int      @default(0)
+  statusCode   Int
+  latencyMs    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKey ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("api_usage_logs")
+}
+
+model BotInstance {
+  id            String    @id @default(cuid())
+  userId        String
+  name          String
+  botType       BotType
+  phoneNumber   String?
+  status        BotStatus @default(PENDING)
+  webhookUrl    String?
+  configJson    Json      @default("{}")
+  providerRef   String?
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("bot_instances")
+}
+
+model PaymentApplication {
+  id           String           @id @default(cuid())
+  userId       String
+  businessName String
+  businessType String
+  websiteUrl   String?
+  contactPhone String
+  description  String
+  status       PaymentAppStatus @default(PENDING)
+  merchantRef  String?
+  reviewerNote String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("payment_applications")
+}
+
+model CloudInstance {
+  id           String      @id @default(cuid())
+  userId       String
+  name         String
+  serviceKind  String
+  region       String      @default("id-jakarta")
+  specsJson    Json        @default("{}")
+  status       CloudStatus @default(PENDING)
+  ipAddress    String?
+  providerRef  String?
+  expiresAt    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("cloud_instances")
+}
+
+model OtpProvider {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  baseUrlEnv  String
+  apiKeyEnv   String
+  isActive    Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  otpOrders OtpOrder[]
+
+  @@map("otp_providers")
+}
+
+model OtpOrder {
+  id                String         @id @default(cuid())
+  orderCode         String         @unique
+  trackingTokenHash String         @unique
+  providerId        String?
+  customerName      String
+  platformName      String
+  countryCode       String
+  countryName       String
+  virtualNumber     String?
+  otpCode           String?
+  amountIdr         Int
+  status            OtpOrderStatus @default(PENDING_PAYMENT)
+  providerOrderRef  String?
+  failureReason     String?
+  refundPolicyNote  String
+  expiresAt         DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  provider     OtpProvider?  @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+
+  @@index([status])
+  @@map("otp_orders")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  linkHref  String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  category  String   @default("Umum")
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
+model Banner {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  ctaLabel    String?
+  ctaHref     String?
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("banners")
+}
+
+model SiteSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("audit_logs")
+}
