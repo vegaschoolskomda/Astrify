@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description:
     "Explore Without Login. Order Without Friction. Manage With One Account. Platform layanan digital terpadu: Website Development, UI/UX, Software, Astrify Router, Bot, Payment, Cloud, dan OTP.",
   icons: {
-    icon: "/img/logo/logo-lengkap.png",
+    icon: "/img/logo/astrify-mark.png",
   },
 };
 
